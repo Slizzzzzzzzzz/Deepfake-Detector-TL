@@ -1,4 +1,3 @@
-
 import torch
 from transformers import AutoImageProcessor, AutoModelForImageClassification
 from PIL import Image
@@ -23,6 +22,7 @@ def load_model():
     print("Available labels:", model.config.id2label)
     return image_processor, model, device
 
+
 def predict_face(face, image_processor, model, device):
     face_image = Image.fromarray(face)
     inputs = image_processor(
@@ -35,17 +35,33 @@ def predict_face(face, image_processor, model, device):
     }
     with torch.no_grad():
         outputs = model(**inputs)
-        probabilities = torch.softmax(outputs.logits, dim=1)
-    fake_score = probabilities[0][0].item() * 100
-    real_score = probabilities[0][1].item() * 100
-    predicted_class = torch.argmax(probabilities, dim=1).item()
-    predicted_label = model.config.id2label[predicted_class]
+        probabilities = torch.softmax(outputs.logits, dim=1)[0]
+    labels = model.config.id2label
+    fake_index = None
+    real_index = None
+    for index, label in labels.items():
+        normalized_label = label.lower()
+        if "fake" in normalized_label:
+            fake_index = int(index)
+        elif "real" in normalized_label:
+            real_index = int(index)
+    if fake_index is None or real_index is None:
+        raise ValueError(f"Unexpected model labels: {labels}")
+    fake_score = probabilities[fake_index].item() * 100
+    real_score = probabilities[real_index].item() * 100
+    predicted_index = torch.argmax(probabilities).item()
+    predicted_label = labels[predicted_index].lower()
+    if "fake" in predicted_label:
+        predicted_label = "Fake"
+    elif "real" in predicted_label:
+        predicted_label = "Real"
     return {
         "label": predicted_label,
         "confidence": max(fake_score, real_score),
         "fake_score": fake_score,
         "real_score": real_score
     }
+
 
 def aggregate_predictions(results):
     # Check whether predictions exist
