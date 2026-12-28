@@ -367,3 +367,30 @@ GitHub: [@Slizzzzzzzzzz](https://github.com/Slizzzzzzzzzz)
 ---
 
 *This project demonstrates an image and video preprocessing pipeline combined with pretrained deep learning inference for deepfake detection.*
+
+
+## Sample Outputs
+
+### 1. Face Detection
+
+The following image demonstrates face detection using MediaPipe. Four faces were detected successfully.
+
+![Face Detection](screenshots/face_detection.png)
+
+### 2. Extracted Faces
+
+The detected faces are cropped and saved individually for further processing.
+
+| Face 1 | Face 2 |
+|---|---|
+| ![Face 1](screenshots/face_1.jpg) | ![Face 2](screenshots/face_2.jpg) |
+
+| Face 3 | Face 4 |
+|---|---|
+| ![Face 3](screenshots/face_3.jpg) | ![Face 4](screenshots/face_4.jpg) |
+
+### 3. Classification Output
+
+The four extracted faces were passed through the pretrained deepfake detection model. All four were classified as Fake in this particular test.
+
+*Note: These are model predictions, not verified ground-truth labels or accuracy measurements.*
